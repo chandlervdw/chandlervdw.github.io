@@ -1,6 +1,6 @@
 // A tiny handheld: 160x144 framebuffer, four shades, 8x8 tiles, 60 ticks a second.
 // Nothing here is anti-aliased or scaled; the canvas is only ever enlarged by whole device pixels.
-import { AVATAR, AVATAR_BLINK } from "./avatar"
+import { PORTRAIT, PORTRAIT_SMALL } from "./avatar"
 import { Bits, EXTRA, FONT, WORDS } from "./bitmaps"
 import * as C from "./content"
 
@@ -17,7 +17,7 @@ type Scene = {
 }
 
 const PALETTES = [
-  { name: "GREEN", c: ["#9bbc0f", "#8bac0f", "#306230", "#0f380f"] },
+  { name: "GREEN", c: ["#9bbc0f", "#6f8f16", "#306230", "#0f380f"] },
   { name: "GRAY", c: ["#c4cfa1", "#8b956d", "#4d533c", "#1f1f1f"] },
   { name: "GLOW", c: ["#00d9b0", "#00a98a", "#006e5b", "#00382f"] },
 ]
@@ -155,8 +155,6 @@ export function createEngine(
     for (const [cx, cy] of [[1, 1], [w - 3, 1], [1, h - 3], [w - 3, h - 3]]) rect(x + cx, y + cy, 2, 2, 0)
     for (const [cx, cy] of [[3, 3], [w - 4, 3], [3, h - 4], [w - 4, h - 4]]) px(x + cx, y + cy, 3)
   }
-  const avatar = (x: number, y: number) => sprite(!calm && frame % 220 < 8 ? AVATAR_BLINK : AVATAR, x, y)
-
   // ---------- state ----------
   let frame = 0
   let play = 0
@@ -364,7 +362,7 @@ export function createEngine(
         box(0, 0, 11, 13)
         list(C.MENU as unknown as { label: string }[], 9, 13, 76, 14, menuCur, set, act)
         box(11, 0, 9, 8)
-        avatar(97, 5)
+        sprite(PORTRAIT_SMALL, 93, 5)
         box(11, 8, 9, 5)
         text("TIME", 96, 73)
         const s = Math.floor(play / 60)
@@ -387,17 +385,17 @@ export function createEngine(
     return {
       tick: () => d.tick(),
       draw() {
-        frameBars("ABOUT", "NEXT")
-        box(0, 1, 8, 8)
-        avatar(5, 13)
-        box(8, 1, 12, 8)
-        text("CHANDLER", 73, 17)
-        rect(73, 27, 78, 1, 2)
-        text("DESIGNER", 73, 33)
-        text("DEVELOPER", 73, 45)
-        text("FONT MAKER", 73, 57)
-        box(0, 9, 20, 8)
-        d.draw(9, 81, 15)
+        frameBars("CHANDLER", "NEXT")
+        box(0, 1, 11, 10)
+        sprite(PORTRAIT, 5, 13)
+        box(11, 1, 9, 10)
+        text("DESIGN", 97, 20)
+        text("CODE", 97, 34)
+        text("FONTS", 97, 48)
+        rect(97, 61, 54, 1, 2)
+        text("GVL,SC", 97, 68, 2)
+        box(0, 11, 20, 6)
+        d.draw(9, 95, 13)
         hits.push({ x: 64, y: 8, w: 96, h: 136, tap: () => press("a") }, { x: 0, y: 8, w: 64, h: 124, tap: () => press("a") })
       },
       press(b) {
