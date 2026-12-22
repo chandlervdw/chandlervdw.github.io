@@ -364,7 +364,7 @@ export function createEngine(
         box(0, 0, 11, 13)
         list(C.MENU as unknown as { label: string }[], 9, 13, 76, 14, menuCur, set, act)
         box(11, 0, 9, 8)
-        avatar(100, 9)
+        avatar(97, 5)
         box(11, 8, 9, 5)
         text("TIME", 96, 73)
         const s = Math.floor(play / 60)
@@ -389,7 +389,7 @@ export function createEngine(
       draw() {
         frameBars("ABOUT", "NEXT")
         box(0, 1, 8, 8)
-        avatar(8, 17)
+        avatar(5, 13)
         box(8, 1, 12, 8)
         text("CHANDLER", 73, 17)
         rect(73, 27, 78, 1, 2)
