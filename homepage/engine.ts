@@ -360,7 +360,7 @@ export function createEngine(
       draw() {
         rect(0, 0, W, H, 1)
         box(0, 0, 11, 13)
-        list(C.MENU as unknown as { label: string }[], 9, 13, 76, 14, menuCur, set, act)
+        list(C.MENU as unknown as { label: string }[], 9, 16, 76, 16, menuCur, set, act)
         box(11, 0, 9, 8)
         sprite(PORTRAIT_SMALL, 93, 5)
         box(11, 8, 9, 5)
@@ -408,12 +408,13 @@ export function createEngine(
     }
   }
 
+  let workCur = 0
   PAGES.work = () => {
-    let cur = 0
-    let d = dialog(C.WORK[0].pages)
+    let cur = workCur
+    let d = dialog(C.WORK[cur].pages)
     const set = (i: number) => {
       if (i === cur) return
-      cur = i
+      cur = workCur = i
       d = dialog(C.WORK[i].pages)
       sfx.move()
     }
@@ -448,7 +449,7 @@ export function createEngine(
   }
 
   // Cubano and Pick'em share a layout: picture on top, links, then a message.
-  const product = (name: string, copy: string[], links: C.LinkItem[], art: () => void, side?: (d: number) => void) => (): Scene => {
+  const product = (name: string, copy: string[], links: C.LinkItem[], art: () => void, side?: (d: number) => void, parent?: string) => (): Scene => {
     let cur = 0
     const d = dialog(copy)
     const set = (i: number) => {
@@ -475,7 +476,11 @@ export function createEngine(
         hits.push({ x: 0, y: 96, w: W, h: 36, tap: () => d.next() }, { x: 80, y: 132, w: 80, h: 12, tap: open })
       },
       press(b) {
-        if (b === "b" || b === "select") toMenu()
+        if (b === "b" || b === "select") {
+          if (!parent) return toMenu()
+          sfx.back()
+          go(PAGES[parent])
+        }
         else if (b === "a" || b === "start") open()
         else if (b === "left" || b === "right") side?.(b === "right" ? 1 : 3)
         else set(step(cur, b, links.length))
@@ -526,7 +531,7 @@ export function createEngine(
     text("CLUB", 65, 28)
     rect(65, 39, 86, 1, 2)
     text("CO-FOUNDER", 65, 45, 2)
-  })
+  }, undefined, "work")
 
   let contactCur = 0
   PAGES.contact = () => {

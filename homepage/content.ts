@@ -5,7 +5,6 @@ export const MENU = [
   { id: "about", label: "ABOUT", note: "WHO IS THIS GUY?" },
   { id: "work", label: "WORK", note: "QUESTS, PAST AND PRESENT." },
   { id: "cubano", label: "CUBANO", note: "A TYPEFACE I MADE." },
-  { id: "pickem", label: "PICK'EM", note: "A CLUB FOR TRASH TALKERS." },
   { id: "contact", label: "CONTACT", note: "SAY HELLO." },
   { id: "option", label: "OPTION", note: "SOUND, TEXT AND COLOR." },
 ] as const
