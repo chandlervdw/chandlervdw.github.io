@@ -1,0 +1,43 @@
+.gb-root {
+  --u: 2px; /* one screen pixel, set by GameBoy.tsx */
+  --hair: 1px; /* one device pixel */
+  --c0: #9bbc0f;
+  --c3: #0f380f;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--c3);
+}
+.gb-lcd {
+  position: relative;
+  width: calc(160 * var(--u));
+  height: calc(144 * var(--u));
+  background: var(--c0);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.gb-lcd canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+/* The thin gaps between LCD pixels */
+.gb-lcd::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image:
+    linear-gradient(var(--c0) var(--hair), transparent var(--hair)),
+    linear-gradient(90deg, var(--c0) var(--hair), transparent var(--hair));
+  background-size: var(--u) var(--u);
+}
+.gb-lcd a {
+  position: absolute;
+}
