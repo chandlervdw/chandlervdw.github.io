@@ -1,6 +1,6 @@
 // A tiny handheld: 160x144 framebuffer, four shades, 8x8 tiles, 60 ticks a second.
 // Nothing here is anti-aliased or scaled; the canvas is only ever enlarged by whole device pixels.
-import { AVATAR, BLINK_ROW } from "./avatar"
+import { AVATAR, AVATAR_BLINK } from "./avatar"
 import { Bits, EXTRA, FONT, WORDS } from "./bitmaps"
 import * as C from "./content"
 
@@ -131,9 +131,9 @@ export function createEngine(
     rows.forEach((r, j) => {
       for (let i = 0; i < r.length; i++) if (r[i] === "1") px(x + i, y + j, c)
     })
-  const sprite = (rows: string[], x: number, y: number, s = 1) =>
+  const sprite = (rows: string[], x: number, y: number) =>
     rows.forEach((r, j) => {
-      for (let i = 0; i < r.length; i++) if (r[i] !== ".") rect(x + i * s, y + j * s, s, s, +r[i])
+      for (let i = 0; i < r.length; i++) if (r[i] !== ".") px(x + i, y + j, +r[i])
     })
   const arrow = (x: number, y: number, dir: "r" | "l" | "d", c = 3) => {
     for (let i = 0; i < 4; i++)
@@ -155,11 +155,7 @@ export function createEngine(
     for (const [cx, cy] of [[1, 1], [w - 3, 1], [1, h - 3], [w - 3, h - 3]]) rect(x + cx, y + cy, 2, 2, 0)
     for (const [cx, cy] of [[3, 3], [w - 4, 3], [3, h - 4], [w - 4, h - 4]]) px(x + cx, y + cy, 3)
   }
-  const avatar = (x: number, y: number, s: number) => {
-    const rows = AVATAR.slice()
-    if (!calm && frame % 220 < 8) rows[BLINK_ROW] = rows[BLINK_ROW].replace("33000033", "00000000")
-    sprite(rows, x, y, s)
-  }
+  const avatar = (x: number, y: number) => sprite(!calm && frame % 220 < 8 ? AVATAR_BLINK : AVATAR, x, y)
 
   // ---------- state ----------
   let frame = 0
@@ -368,7 +364,7 @@ export function createEngine(
         box(0, 0, 11, 13)
         list(C.MENU as unknown as { label: string }[], 9, 13, 76, 14, menuCur, set, act)
         box(11, 0, 9, 8)
-        avatar(100, 8, 2)
+        avatar(100, 9)
         box(11, 8, 9, 5)
         text("TIME", 96, 73)
         const s = Math.floor(play / 60)
@@ -393,7 +389,7 @@ export function createEngine(
       draw() {
         frameBars("ABOUT", "NEXT")
         box(0, 1, 8, 8)
-        avatar(8, 16, 2)
+        avatar(8, 17)
         box(8, 1, 12, 8)
         text("CHANDLER", 73, 17)
         rect(73, 27, 78, 1, 2)
