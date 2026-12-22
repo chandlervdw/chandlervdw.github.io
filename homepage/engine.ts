@@ -3,6 +3,7 @@
 import { PORTRAIT, PORTRAIT_SMALL } from "./avatar"
 import { Bits, EXTRA, FONT, WORDS } from "./bitmaps"
 import * as C from "./content"
+import { createMusic } from "./music"
 
 export const W = 160
 export const H = 144
@@ -81,11 +82,15 @@ export function createEngine(
 
   // ---------- sound: one square-wave channel ----------
   let audio: AudioContext | null = null
+  const speaker = () => {
+    audio ??= new AudioContext()
+    if (audio.state !== "running") void audio.resume()
+    return audio
+  }
   const tone = (notes: [number, number][]) => {
     if (!opt.sound) return
     try {
-      audio ??= new AudioContext()
-      if (audio.state === "suspended") void audio.resume()
+      const audio = speaker()
       let t = audio.currentTime
       for (const [freq, dur] of notes) {
         const osc = audio.createOscillator()
@@ -107,6 +112,20 @@ export function createEngine(
     back: () => tone([[520, 0.05], [350, 0.08]]),
     start: () => tone([[1047, 0.08], [2093, 0.4]]),
   }
+
+  const music = createMusic(speaker)
+  const toggleMusic = () => {
+    try {
+      music.toggle()
+    } catch {}
+  }
+  // Nobody wants a tune coming from a tab they can't see.
+  const onHide = () => {
+    if (!audio || !music.on) return
+    if (document.hidden) void audio.suspend()
+    else void audio.resume()
+  }
+  document.addEventListener("visibilitychange", onHide)
 
   // ---------- drawing ----------
   const px = (x: number, y: number, c: number) => {
@@ -344,23 +363,47 @@ export function createEngine(
   let menuCur = 0
   const PAGES: Record<string, () => Scene> = {}
   const menu = (): Scene => {
-    let note = dialog([C.MENU[menuCur].note])
+    const say = () => {
+      const it = C.MENU[menuCur]
+      return dialog([it.id === "music" ? (music.on ? "NOW PLAYING.\nA:STOP" : "OFF. PRESS A FOR A TUNE.") : it.note])
+    }
+    let was = music.on
+    let note = say()
     const set = (i: number) => {
       if (i === menuCur) return
       menuCur = i
-      note = dialog([C.MENU[i].note])
+      note = say()
       sfx.move()
     }
     const act = () => {
+      if (C.MENU[menuCur].id === "music") {
+        toggleMusic()
+        return
+      }
       sfx.ok()
       go(PAGES[C.MENU[menuCur].id])
     }
     return {
-      tick: () => note.tick(),
+      tick() {
+        // the M key can flip the music from anywhere
+        if (music.on !== was) {
+          was = music.on
+          note = say()
+        }
+        note.tick()
+      },
       draw() {
         rect(0, 0, W, H, 1)
         box(0, 0, 11, 13)
-        list(C.MENU as unknown as { label: string }[], 9, 16, 76, 16, menuCur, set, act)
+        list(C.MENU as unknown as { label: string }[], 9, 13, 76, 14, menuCur, set, act)
+        if (music.on) {
+          // a little eighth note, nodding along
+          const y = 13 + C.MENU.findIndex((it) => it.id === "music") * 14 - (calm ? 0 : (frame >> 4) & 1)
+          rect(70, y, 1, 6, 3)
+          rect(71, y, 2, 1, 3)
+          rect(73, y + 1, 1, 2, 3)
+          rect(67, y + 5, 4, 2, 3)
+        }
         box(11, 0, 9, 8)
         sprite(PORTRAIT_SMALL, 93, 5)
         box(11, 8, 9, 5)
@@ -669,6 +712,7 @@ export function createEngine(
   const at = (x: number, y: number) => hits.find((h) => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h)
   return {
     press,
+    toggleMusic,
     tap(x: number, y: number) {
       if (!fade) (at(x, y)?.tap ?? (() => scene.press("a")))()
     },
@@ -680,6 +724,7 @@ export function createEngine(
     },
     stop() {
       cancelAnimationFrame(raf)
+      document.removeEventListener("visibilitychange", onHide)
       void audio?.close()
     },
   }

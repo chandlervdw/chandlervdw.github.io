@@ -41,6 +41,7 @@ export function GameBoy() {
     })
     engine.current = e
     const onKey = (ev: KeyboardEvent) => {
+      if (ev.key.toLowerCase() === "m" && !ev.repeat && !ev.metaKey && !ev.ctrlKey && !ev.altKey) return e.toggleMusic()
       const b = KEYS[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key]
       if (!b || ev.metaKey || ev.ctrlKey || ev.altKey) return
       ev.preventDefault()
